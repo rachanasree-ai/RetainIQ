@@ -128,6 +128,7 @@ export const api = {
   get: <T>(path: string, query?: Options["query"]) => json<T>("GET", path, { query }),
   post: <T = void>(path: string, body?: unknown) => json<T>("POST", path, { body }),
   patch: <T>(path: string, body: unknown) => json<T>("PATCH", path, { body }),
+  put: <T>(path: string, body: unknown) => json<T>("PUT", path, { body }),
   delete: (path: string) => json<void>("DELETE", path),
   download: async (path: string, query: Options["query"], fileName: string): Promise<void> => {
     const file = await (await request("GET", path, { query })).blob();

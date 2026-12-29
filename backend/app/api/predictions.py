@@ -5,7 +5,7 @@ from fastapi import APIRouter, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import AdminOrAnalyst, CurrentUser, ModelsDep, SessionDep, SettingsDep
+from app.api.deps import AdminOrAnalyst, CurrentUser, ModelsDep, SessionDep
 from app.core.errors import NotFoundError
 from app.models import ModelVersion
 from app.schemas.predictions import (
@@ -14,7 +14,6 @@ from app.schemas.predictions import (
     ImportanceOut,
     ModelOut,
     PredictionOut,
-    RiskLimits,
     ScoringRunOut,
     list_factors,
 )
@@ -90,15 +89,3 @@ def feature_importance(_: CurrentUser, session: SessionDep) -> ImportanceOut:
         raise NotFoundError("No model is active")
     ordered = sorted(model.importance.items(), key=lambda item: -item[1])
     return ImportanceOut(model_version=model.version, importance=dict(ordered))
-
-
-@router.get("/settings/risk-thresholds")
-def risk_limits(_: CurrentUser, session: SessionDep, settings: SettingsDep) -> RiskLimits:
-    contact_from = session.scalar(
-        select(ModelVersion.decision_threshold).where(ModelVersion.is_active)
-    )
-    return RiskLimits(
-        medium_from=settings.risk_medium_from,
-        high_from=settings.risk_high_from,
-        contact_from=contact_from,
-    )

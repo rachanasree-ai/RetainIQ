@@ -17,6 +17,13 @@ const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const CustomerPage = lazy(() => import("./pages/CustomerPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
 const PredictionsPage = lazy(() => import("./pages/PredictionsPage"));
+const SegmentsPage = lazy(() => import("./pages/SegmentsPage"));
+const AssistantPage = lazy(() => import("./pages/AssistantPage"));
+const CampaignsPage = lazy(() => import("./pages/CampaignsPage"));
+const CampaignPage = lazy(() => import("./pages/CampaignPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const MonitoringPage = lazy(() => import("./pages/MonitoringPage"));
 const RevenuePage = lazy(() => import("./pages/RevenuePage"));
 const ModelsPage = lazy(() => import("./pages/ModelsPage"));
 const UsersPage = lazy(() => import("./pages/UsersPage"));
@@ -52,10 +59,17 @@ export function App({ client }: { client: QueryClient }) {
               <Route path="customers/:id/edit" element={<EditCustomerPage />} />
               <Route path="predictions" element={<PredictionsPage />} />
               <Route path="revenue" element={<RevenuePage />} />
+              <Route path="segments" element={<SegmentsPage />} />
+              <Route path="assistant" element={<AssistantPage />} />
+              <Route path="campaigns" element={<CampaignsPage />} />
+              <Route path="campaigns/:id" element={<CampaignPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route element={<RequireRole roles={["admin", "analyst"]} />}>
                 <Route path="customers/import" element={<ImportPage />} />
                 <Route path="models" element={<ModelsPage />} />
+                <Route path="monitoring" element={<MonitoringPage />} />
               </Route>
               <Route element={<RequireRole roles={["admin"]} />}>
                 <Route path="users" element={<UsersPage />} />

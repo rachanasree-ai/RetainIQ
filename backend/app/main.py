@@ -16,7 +16,17 @@ from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
-from app.api import auth, customers, predictions, revenue, system, users
+from app.api import (
+    auth,
+    campaigns,
+    customers,
+    operations,
+    predictions,
+    recommendations,
+    revenue,
+    system,
+    users,
+)
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.core.logging import configure_logging, request_id
@@ -36,7 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="RetainIQ API",
-        version="0.3.0",
+        version="1.0.0",
         description="Customer churn prediction, revenue intelligence and retention.",
     )
     app.state.settings = settings
@@ -62,6 +72,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         customers.router,
         predictions.router,
         revenue.router,
+        recommendations.router,
+        campaigns.router,
+        operations.segments_router,
+        operations.monitoring_router,
+        operations.reports_router,
+        operations.notifications_router,
+        operations.settings_router,
         system.audit_router,
         system.health_router,
     ):

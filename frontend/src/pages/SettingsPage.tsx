@@ -3,11 +3,12 @@ import type { FormEvent } from "react";
 
 import { api } from "../api/client";
 import { useRiskLimits } from "../api/queries";
-import type { User } from "../api/types";
+import type { RiskLimits, User } from "../api/types";
 import { USER_KEY } from "../auth/keys";
 import { useSession } from "../auth/session";
 import { ErrorState, Loaded } from "../components/states";
 import { useToast } from "../components/toast";
+import { useAction } from "../components/useAction";
 import { Button, Facts, PageHeader, Panel, TextField } from "../components/ui";
 import { formatPercent } from "../lib/format";
 import { ROLE_LABELS } from "../lib/labels";
@@ -21,6 +22,7 @@ const THEMES: [Theme, string][] = [
 
 export default function SettingsPage() {
   const theme = useTheme();
+  const { can } = useSession();
   return (
     <>
       <PageHeader title="Settings" />
@@ -44,26 +46,75 @@ export default function SettingsPage() {
             ))}
           </fieldset>
         </Panel>
-        <Panel title="Risk limits" note="Set on the server, and the same for everyone.">
+        <Panel title="Risk limits" note="The same for everyone.">
           <Loaded query={useRiskLimits()}>
             {(limits) => (
-              <Facts
-                items={[
-                  ["Medium starts at", formatPercent(limits.medium_from)],
-                  ["High starts at", formatPercent(limits.high_from)],
-                  [
-                    "Contact is advised from",
-                    limits.contact_from === null
-                      ? "No model in use"
-                      : formatPercent(limits.contact_from),
-                  ],
-                ]}
-              />
+              <>
+                {can("admin") ? (
+                  <RiskLimitsForm limits={limits} />
+                ) : (
+                  <Facts
+                    items={[
+                      ["Medium starts at", formatPercent(limits.medium_from)],
+                      ["High starts at", formatPercent(limits.high_from)],
+                    ]}
+                  />
+                )}
+                <p className="mt-4 border-t border-line pt-4">
+                  {limits.contact_from === null
+                    ? "No model is in use."
+                    : `The model in use advises contact from ${formatPercent(limits.contact_from)}.`}
+                </p>
+              </>
             )}
           </Loaded>
         </Panel>
       </div>
     </>
+  );
+}
+
+/** People enter percentages. The API works with shares between 0 and 1. */
+function RiskLimitsForm({ limits }: { limits: RiskLimits }) {
+  const save = useAction(
+    (body: { medium_from: number; high_from: number }) =>
+      api.put<RiskLimits>("/settings/risk-thresholds", body),
+    () => "Saved. Score all customers again to use the new limits.",
+  );
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const share = (name: string) => Number(data.get(name)) / 100;
+    save.mutate({ medium_from: share("medium"), high_from: share("high") });
+  };
+  const percent = (share: number) => Math.round(share * 100);
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          label="Medium starts at (%)"
+          name="medium"
+          type="number"
+          min={1}
+          max={98}
+          defaultValue={percent(limits.medium_from)}
+          required
+        />
+        <TextField
+          label="High starts at (%)"
+          name="high"
+          type="number"
+          min={2}
+          max={99}
+          defaultValue={percent(limits.high_from)}
+          required
+        />
+      </div>
+      <Button type="submit" disabled={save.isPending}>
+        Save limits
+      </Button>
+      <p className="text-sm text-muted">Existing scores keep their category until the next scoring.</p>
+    </form>
   );
 }
 

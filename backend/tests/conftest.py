@@ -17,6 +17,10 @@ from app.ml.cleaning import clean
 from app.ml.dataset import prepare_dataset
 from app.models import ROLE_IDS, RoleName, User
 from app.services import models as model_service
+from app.services.customers import CustomerService
+from app.services.model_provider import ModelProvider
+from app.services.predictions import PredictionService
+from app.services.revenue import RevenueService
 from app.setup import migrate
 
 VALID_ROW = {
@@ -228,6 +232,15 @@ def manager(sign_in) -> TestClient:
 @pytest.fixture
 def active_model(session, api_settings, saved_model):
     return model_service.register_latest(session, api_settings)
+
+
+@pytest.fixture
+def scored_customers(session, customers, active_model, api_settings) -> list:
+    """All invented customers in the database, scored once. Highest expected loss first."""
+    CustomerService(session).add_new(customers, "import")
+    session.commit()
+    PredictionService(session, ModelProvider(api_settings)).score_all(None)
+    return RevenueService(session).priorities(page=1, page_size=100)[0]
 
 
 @pytest.fixture

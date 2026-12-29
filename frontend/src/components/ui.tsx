@@ -109,6 +109,18 @@ export function TextField({ label, hint, ...props }: ComponentProps<"input"> & F
   );
 }
 
+export function TextArea({ label, ...props }: ComponentProps<"textarea"> & { label: string }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-sm font-semibold">
+        {label}
+      </label>
+      <textarea id={id} className={`${CONTROL} py-2`} {...props} />
+    </div>
+  );
+}
+
 export function SelectField({ label, hint, ...props }: ComponentProps<"select"> & FieldProps) {
   const id = useId();
   return (

@@ -1,5 +1,5 @@
 /* Plain words for the names used inside the API. */
-import type { Role, ServiceOptions } from "../api/types";
+import type { DriftLevel, RecommendationStatus, Role, ServiceOptions } from "../api/types";
 
 export const SERVICE_LABELS: Record<keyof ServiceOptions, string> = {
   phone_service: "Phone service",
@@ -21,12 +21,34 @@ const FEATURE_LABELS: Record<string, string> = {
   internet_service: "Internet",
   payment_method: "Payment",
   paperless_billing: "Paperless billing",
+  churn_probability: "Churn probability",
 };
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
   analyst: "Analyst",
   customer_success_manager: "Customer Success Manager",
+};
+
+export const RECOMMENDATION_LABELS: Record<RecommendationStatus, string> = {
+  pending: "Waiting for review",
+  approved: "Approved",
+  rejected: "Rejected",
+  replaced: "Replaced",
+};
+
+export const CAMPAIGN_LABELS = { draft: "Draft", active: "Active", completed: "Completed" };
+
+export const RESPONSE_LABELS = {
+  accepted: "Accepted the offer",
+  declined: "Declined the offer",
+  no_answer: "Did not answer",
+};
+
+export const DRIFT_LABELS: Record<DriftLevel, string> = {
+  stable: "Stable",
+  watch: "Watch",
+  drift: "Changed a lot",
 };
 
 export const CONTRACTS = ["Month-to-month", "One year", "Two year"] as const;

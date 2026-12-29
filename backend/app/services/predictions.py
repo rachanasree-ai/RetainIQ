@@ -1,19 +1,22 @@
 import uuid
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
+from app.ml.drift import DriftLevel
 from app.ml.features import MODEL_FEATURES
-from app.models import CustomerPrediction, CustomerStatus
+from app.models import CustomerPrediction, CustomerStatus, NotificationKind, RoleName
 from app.repositories.customers import CustomerRecord, CustomerRepository
 from app.repositories.predictions import PredictionRepository
-from app.services import audit
+from app.services import audit, risk_limits
 from app.services.customer_mapping import frame_for_model
 from app.services.customers import CustomerService
 from app.services.model_provider import ModelProvider
+from app.services.monitoring import MonitoringService
+from app.services.notifications import notify, users_with_role
 
 HISTORY_LIMIT = 100
 
@@ -46,6 +49,7 @@ class PredictionService:
         run = self._score(CustomerRepository(self._session).active())
         self._predictions.refresh_statistics()
         audit.record(self._session, user_id, "score_all", "customer", None, {"scored": run.scored})
+        self._send_notifications(run)
         self._session.commit()
         return run
 
@@ -59,6 +63,26 @@ class PredictionService:
             raise NotFoundError("Prediction not found")
         return prediction
 
+    def _send_notifications(self, run: ScoringRun) -> None:
+        if run.newly_high_risk:
+            count = run.newly_high_risk
+            notify(
+                self._session,
+                users_with_role(self._session, RoleName.ADMIN, RoleName.MANAGER),
+                NotificationKind.HIGH_RISK,
+                f"{count} {'customer' if count == 1 else 'customers'} moved to High risk",
+                "/customers?status=active&risk=High&sort=-churn_probability",
+            )
+        if MonitoringService(self._session).drift().level == DriftLevel.DRIFT:
+            notify(
+                self._session,
+                users_with_role(self._session, RoleName.ADMIN, RoleName.ANALYST),
+                NotificationKind.DRIFT,
+                "The customers now look different from those at the first scoring",
+                "/monitoring",
+                once=True,
+            )
+
     def _score(self, records: list[CustomerRecord]) -> ScoringRun:
         version, predictor = self._models.active(self._session)
         now = datetime.now(UTC)
@@ -66,7 +90,8 @@ class PredictionService:
             return ScoringRun(0, version.version, now, {}, 0)
 
         frame = frame_for_model((r.customer, r.subscription) for r in records)
-        results = predictor.predict(frame).to_dict(orient="records")
+        limits = risk_limits.current(self._session, self._models.settings)
+        results = predictor.predict(frame, **asdict(limits)).to_dict(orient="records")
         contributions = predictor.contributions(frame).round(6).to_dict(orient="records")
         # Missing values become null: NaN is not valid JSON.
         inputs = frame[MODEL_FEATURES].astype(object).where(frame[MODEL_FEATURES].notna(), None)

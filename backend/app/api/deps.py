@@ -66,6 +66,7 @@ def require(*roles: RoleName) -> Callable[[User], User]:
 
 Admin = Annotated[User, Depends(require(RoleName.ADMIN))]
 AdminOrAnalyst = Annotated[User, Depends(require(RoleName.ADMIN, RoleName.ANALYST))]
+AdminOrManager = Annotated[User, Depends(require(RoleName.ADMIN, RoleName.MANAGER))]
 
 PageNumber = Annotated[int, Query(ge=1, le=100_000)]
 PageSize = Annotated[int, Query(ge=1, le=100)]

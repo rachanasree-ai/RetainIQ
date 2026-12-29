@@ -48,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     predict.add_argument("output", type=Path)
     commands.add_parser("init-env", help="create the private .env file")
     commands.add_parser("seed", help="create the tables and load demo customers")
+    commands.add_parser("migrate", help="create or update the tables, and nothing else")
     describe = commands.add_parser("describe-api", help="save the API description as JSON")
     describe.add_argument("output", type=Path)
     admin = commands.add_parser("create-admin", help="create an administrator account")
@@ -64,6 +65,8 @@ def run(options: argparse.Namespace, settings: Settings) -> None:
             setup.create_env_file()
         case "seed":
             setup.seed(settings)
+        case "migrate":
+            setup.update_tables(settings)
         case "describe-api":
             setup.write_api_description(options.output)
         case "create-admin":

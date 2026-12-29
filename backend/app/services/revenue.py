@@ -16,7 +16,7 @@ from app.models import Customer, CustomerStatus, Subscription
 from app.repositories.customers import CustomerRecord, LatestPrediction, customers_with_details
 
 _charge = Subscription.monthly_charges
-_loss = cast(LatestPrediction.churn_probability, Numeric) * _charge
+EXPECTED_LOSS = cast(LatestPrediction.churn_probability, Numeric) * _charge
 _high = LatestPrediction.risk_category == RiskCategory.HIGH
 
 
@@ -67,7 +67,7 @@ class RevenueService:
         query = (
             _active(Customer, Subscription, LatestPrediction)
             .where(scored)
-            .order_by(_loss.desc(), Customer.id)
+            .order_by(EXPECTED_LOSS.desc(), Customer.id)
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
@@ -88,7 +88,7 @@ def _figures() -> list:
         func.count(LatestPrediction.id),
         money(func.sum(_charge)),
         money(func.sum(_charge).filter(unscored)),
-        money(func.sum(_loss)),
+        money(func.sum(EXPECTED_LOSS)),
         func.count().filter(_high),
         money(func.sum(_charge).filter(_high)),
     ]

@@ -6,10 +6,13 @@ import type {
   Customer,
   ExposureRow,
   Importance,
+  Notifications,
   Page,
   PriorityRow,
+  Recommendation,
   RevenueSummary,
   RiskLimits,
+  SegmentRun,
 } from "./types";
 
 export type ExposureGroup = "plan" | "contract" | "payment_method" | "risk";
@@ -54,4 +57,23 @@ export const useImportance = () =>
   useQuery({
     queryKey: ["importance"],
     queryFn: () => api.get<Importance>("/models/active/importance"),
+  });
+
+/** The newest segments, or null when nobody made any yet. */
+export const useSegments = () =>
+  useQuery({ queryKey: ["segments"], queryFn: () => api.get<SegmentRun | null>("/segments") });
+
+export const useRecommendations = (filters: Record<string, string | number>) =>
+  useQuery({
+    queryKey: ["recommendations", filters],
+    queryFn: () => api.get<Page<Recommendation>>("/recommendations", filters),
+    placeholderData: (previous) => previous,
+  });
+
+export const useNotifications = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: ["notifications", page, pageSize],
+    queryFn: () => api.get<Notifications>("/notifications", { page, page_size: pageSize }),
+    placeholderData: (previous) => previous,
+    refetchInterval: 60_000,
   });

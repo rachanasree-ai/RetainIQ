@@ -34,6 +34,15 @@ def test_migrations_match_the_models(engine):
     command.check(config)  # raises when a model changed without a migration
 
 
+def test_migrate_updates_the_tables_and_keeps_the_data(empty_database):
+    assert cli.main(["seed"]) == 0
+    assert cli.main(["migrate"]) == 0
+    engine = build_engine(empty_database)
+    with Session(engine) as session:
+        assert session.scalar(select(func.count()).select_from(Customer)) == 80
+    engine.dispose()
+
+
 def test_seed_loads_unseen_customers_once(empty_database):
     assert cli.main(["seed"]) == 0
     assert cli.main(["seed"]) == 0

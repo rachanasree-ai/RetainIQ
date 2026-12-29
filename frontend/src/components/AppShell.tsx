@@ -1,10 +1,16 @@
 import {
+  Activity,
+  Bell,
   ChartNoAxesColumn,
   CircleDollarSign,
+  FileDown,
   History,
+  Layers,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
+  MessageSquareText,
   Settings,
   Target,
   UserCog,
@@ -15,6 +21,7 @@ import { Suspense, useState } from "react";
 import { NavLink, Outlet } from "react-router";
 
 import { describeError } from "../api/client";
+import { useNotifications } from "../api/queries";
 import type { Role } from "../api/types";
 import { useSession } from "../auth/session";
 import { ROLE_LABELS } from "../lib/labels";
@@ -25,9 +32,15 @@ const EVERYONE: Role[] = ["admin", "analyst", "customer_success_manager"];
 const PAGES = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, roles: EVERYONE },
   { to: "/customers", label: "Customers", icon: Users, roles: EVERYONE },
+  { to: "/segments", label: "Segments", icon: Layers, roles: EVERYONE },
   { to: "/predictions", label: "Churn predictions", icon: Target, roles: EVERYONE },
   { to: "/revenue", label: "Revenue", icon: CircleDollarSign, roles: EVERYONE },
+  { to: "/assistant", label: "Retention assistant", icon: MessageSquareText, roles: EVERYONE },
+  { to: "/campaigns", label: "Campaigns", icon: Megaphone, roles: EVERYONE },
+  { to: "/reports", label: "Reports", icon: FileDown, roles: EVERYONE },
+  { to: "/notifications", label: "Notifications", icon: Bell, roles: EVERYONE },
   { to: "/models", label: "Models", icon: ChartNoAxesColumn, roles: ["admin", "analyst"] },
+  { to: "/monitoring", label: "Model monitoring", icon: Activity, roles: ["admin", "analyst"] },
   { to: "/users", label: "Users", icon: UserCog, roles: ["admin"] },
   { to: "/activity", label: "Activity log", icon: History, roles: ["admin"] },
   { to: "/settings", label: "Settings", icon: Settings, roles: EVERYONE },
@@ -37,6 +50,7 @@ export function AppShell() {
   const { user, can, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const toast = useToast();
+  const unread = useNotifications(1, 1).data?.unread ?? 0;
   const MenuIcon = open ? X : Menu;
 
   return (
@@ -84,6 +98,11 @@ export function AppShell() {
                   >
                     <Icon className="size-[1.125rem] shrink-0" aria-hidden />
                     {label}
+                    {to === "/notifications" && unread > 0 && (
+                      <span className="ml-auto rounded-full bg-white px-2 text-sm font-semibold text-nav">
+                        {unread} <span className="sr-only">unread</span>
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               ))}

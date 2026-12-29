@@ -56,6 +56,14 @@ def migrate(engine) -> None:
     command.upgrade(config, "head")
 
 
+def update_tables(settings: Settings) -> None:
+    """Bring an existing database up to date. The data in it stays."""
+    engine = build_engine(settings)
+    migrate(engine)
+    engine.dispose()
+    logger.info("The tables are up to date")
+
+
 def seed(settings: Settings) -> None:
     """Create the tables, register the newest model, load demo customers and score them.
 

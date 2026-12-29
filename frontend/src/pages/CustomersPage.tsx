@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { api, describeError } from "../api/client";
-import { useCustomers } from "../api/queries";
+import { useCustomers, useSegments } from "../api/queries";
 import type { Customer } from "../api/types";
 import { useSession } from "../auth/session";
 import { RiskBadge } from "../components/risk";
@@ -23,7 +23,7 @@ import { formatMoney, formatPercent } from "../lib/format";
 import { CONTRACTS, planLabel, PLANS } from "../lib/labels";
 
 const PAGE_SIZE = 20;
-const FILTERS = ["search", "status", "risk", "contract", "plan"] as const;
+const FILTERS = ["search", "status", "risk", "contract", "plan", "segment_id"] as const;
 
 /** Filters live in the address, so a filtered list can be bookmarked and "Back" works. */
 export default function CustomersPage() {
@@ -36,6 +36,7 @@ export default function CustomersPage() {
   const filters = Object.fromEntries(FILTERS.map((name) => [name, params.get(name) ?? ""]));
   const sort = params.get("sort") ?? "external_id";
   const page = Math.max(1, Math.trunc(Number(params.get("page"))) || 1);
+  const segments = useSegments().data?.segments ?? [];
   const customers = useCustomers({ ...filters, sort, page, page_size: PAGE_SIZE });
   const filtered = Object.values(filters).some(Boolean);
 
@@ -79,7 +80,7 @@ export default function CustomersPage() {
         }
       />
       <Panel>
-        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <div className="col-span-2 md:col-span-1">
             <TextField
               key={searchKey}
@@ -115,6 +116,19 @@ export default function CustomersPage() {
               </option>
             ))}
           </Filter>
+          {segments.length > 0 && (
+            <Filter
+              label="Segment"
+              value={filters.segment_id}
+              onChange={(v) => change("segment_id", v)}
+            >
+              {segments.map((segment) => (
+                <option key={segment.id} value={segment.id}>
+                  {segment.name}
+                </option>
+              ))}
+            </Filter>
+          )}
         </div>
         <Loaded query={customers} height="h-96">
           {(data) =>

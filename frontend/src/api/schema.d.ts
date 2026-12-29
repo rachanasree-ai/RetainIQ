@@ -347,23 +347,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/settings/risk-thresholds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Risk Limits */
-        get: operations["risk_limits_api_v1_settings_risk_thresholds_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/revenue/summary": {
         parameters: {
             query?: never;
@@ -408,6 +391,373 @@ export interface paths {
         /** Contact Priorities */
         get: operations["contact_priorities_api_v1_revenue_priorities_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{customer_id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Recommendation
+         * @description Suggest actions and a message, based on the newest score. Replaces an undecided one.
+         */
+        post: operations["generate_recommendation_api_v1_customers__customer_id__recommendations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Recommendations
+         * @description Newest first.
+         */
+        get: operations["list_recommendations_api_v1_recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/{recommendation_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Record a person's decision. RetainIQ never contacts a customer by itself.
+         */
+        post: operations["decide_api_v1_recommendations__recommendation_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Campaigns */
+        get: operations["list_campaigns_api_v1_campaigns_get"];
+        put?: never;
+        /** Create Campaign */
+        post: operations["create_campaign_api_v1_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Campaign */
+        get: operations["get_campaign_api_v1_campaigns__campaign_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Campaign */
+        patch: operations["update_campaign_api_v1_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaign_id}/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Customers
+         * @description Highest estimated loss first.
+         */
+        get: operations["list_campaign_customers_api_v1_campaigns__campaign_id__customers_get"];
+        put?: never;
+        /**
+         * Add Campaign Customers
+         * @description Customers without a score, or already in an unfinished campaign, are left out.
+         */
+        post: operations["add_campaign_customers_api_v1_campaigns__campaign_id__customers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaign_id}/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Campaign Performance
+         * @description What was estimated and what was observed, never mixed into one figure.
+         */
+        get: operations["campaign_performance_api_v1_campaigns__campaign_id__performance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaign-customers/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Campaign Customer */
+        delete: operations["remove_campaign_customer_api_v1_campaign_customers__member_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Campaign Customer
+         * @description Assign a manager, or mark the customer as contacted by a person.
+         */
+        patch: operations["update_campaign_customer_api_v1_campaign_customers__member_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/campaign-customers/{member_id}/outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record Outcome */
+        put: operations["record_outcome_api_v1_campaign_customers__member_id__outcome_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/managers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Managers
+         * @description People to whom a campaign customer can be assigned.
+         */
+        get: operations["list_managers_api_v1_managers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest Segments
+         * @description The newest segments, or null when none were made yet.
+         */
+        get: operations["latest_segments_api_v1_segments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/segments/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Segments
+         * @description Group the active customers again. This replaces the current segments.
+         */
+        post: operations["make_segments_api_v1_segments_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Input Drift
+         * @description How much the customers changed between the first and the newest scoring run.
+         */
+        get: operations["input_drift_api_v1_monitoring_drift_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model Health */
+        get: operations["model_health_api_v1_monitoring_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Report
+         * @description A CSV file. Both days are included, and leaving them out means all time.
+         */
+        get: operations["download_report_api_v1_reports__kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notifications */
+        get: operations["list_notifications_api_v1_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read All Notifications */
+        post: operations["read_all_notifications_api_v1_notifications_read_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Notification */
+        post: operations["read_notification_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/risk-thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Risk Limits */
+        get: operations["get_risk_limits_api_v1_settings_risk_thresholds_get"];
+        /**
+         * Change Risk Limits
+         * @description Existing scores keep their category until the customers are scored again.
+         */
+        put: operations["change_risk_limits_api_v1_settings_risk_thresholds_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -476,6 +826,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionOut */
+        ActionOut: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * ActionStatus
+         * @enum {string}
+         */
+        ActionStatus: "planned" | "contacted";
+        /**
+         * AddCustomers
+         * @description Either name the customers, or take those with the highest expected loss.
+         */
+        AddCustomers: {
+            /** Customer Ids */
+            customer_ids?: string[] | null;
+            /** Highest Loss */
+            highest_loss?: number | null;
+            /** Segment Id */
+            segment_id?: number | null;
+        };
+        /** AddedOut */
+        AddedOut: {
+            /** Added */
+            added: number;
+        };
         /** AuditEntry */
         AuditEntry: {
             /** Id */
@@ -508,6 +889,94 @@ export interface components {
              * @description CSV in the Telco dataset format
              */
             file: string;
+        };
+        /** CampaignIn */
+        CampaignIn: {
+            /** Name */
+            name: string;
+            /** Goal */
+            goal?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+        };
+        /** CampaignOut */
+        CampaignOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Goal */
+            goal: string | null;
+            status: components["schemas"]["CampaignStatus"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Customers */
+            customers: number;
+            /** Contacted */
+            contacted: number;
+        };
+        /**
+         * CampaignStatus
+         * @enum {string}
+         */
+        CampaignStatus: "draft" | "active" | "completed";
+        /**
+         * CampaignUpdate
+         * @description Send only what changes. The status goes from draft to active to completed.
+         */
+        CampaignUpdate: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Goal */
+            goal?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             * @default 0001-01-01
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             * @default 9999-12-31
+             */
+            ends_on: string;
+            /** @default draft */
+            status: components["schemas"]["CampaignStatus"];
+        };
+        /** CommonValue */
+        CommonValue: {
+            /** Value */
+            value: string;
+            /** Share */
+            share: number;
         };
         /** CustomerIn */
         CustomerIn: {
@@ -558,6 +1027,11 @@ export interface components {
             latest_prediction: components["schemas"]["LatestPrediction"] | null;
         };
         /**
+         * CustomerResponse
+         * @enum {string}
+         */
+        CustomerResponse: "accepted" | "declined" | "no_answer";
+        /**
          * CustomerStatus
          * @enum {string}
          */
@@ -584,6 +1058,52 @@ export interface components {
          * @enum {string}
          */
         DataSource: "telco_dataset" | "import" | "manual";
+        /**
+         * DecisionIn
+         * @description Approve or reject. The text may be corrected while approving.
+         */
+        DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+            /** Note */
+            note?: string | null;
+            /** Subject */
+            subject?: string | null;
+            /** Message */
+            message?: string | null;
+        };
+        /**
+         * DriftLevel
+         * @enum {string}
+         */
+        DriftLevel: "stable" | "watch" | "drift";
+        /** DriftOut */
+        DriftOut: {
+            /** Model Version */
+            model_version: string | null;
+            /** First Run */
+            first_run: string | null;
+            /** Latest Run */
+            latest_run: string | null;
+            level: components["schemas"]["DriftLevel"] | null;
+            /** Features */
+            features: components["schemas"]["FeatureDriftOut"][];
+        };
+        /**
+         * EstimateOut
+         * @description Fixed on the day each customer joined the campaign.
+         */
+        EstimateOut: {
+            /** Customers */
+            customers: number;
+            /** Monthly Revenue At Start */
+            monthly_revenue_at_start: string;
+            /** Estimated Monthly Loss */
+            estimated_monthly_loss: string;
+        };
         /** ExplanationOut */
         ExplanationOut: {
             /** Prediction Id */
@@ -644,10 +1164,46 @@ export interface components {
              */
             direction: "increases" | "decreases";
         };
+        /** FeatureDriftOut */
+        FeatureDriftOut: {
+            /** Feature */
+            feature: string;
+            /** Psi */
+            psi: number;
+            level: components["schemas"]["DriftLevel"];
+            /** Before */
+            before: {
+                [key: string]: number;
+            };
+            /** Now */
+            now: {
+                [key: string]: number;
+            };
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthOut */
+        HealthOut: {
+            /** Model Version */
+            model_version: string | null;
+            /** Trained At */
+            trained_at: string | null;
+            /** Last Scored At */
+            last_scored_at: string | null;
+            /** Active Customers */
+            active_customers: number;
+            /** Scored By This Model */
+            scored_by_this_model: number;
+            /** Left After Scoring */
+            left_after_scoring: number;
+            /** Left And Flagged */
+            left_and_flagged: number;
+            drift_level: components["schemas"]["DriftLevel"] | null;
+            /** Advice */
+            advice: string[];
         };
         /** HistoryEntry */
         HistoryEntry: {
@@ -746,6 +1302,50 @@ export interface components {
              */
             password: string;
         };
+        /** ManagerOut */
+        ManagerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+        };
+        /** MemberOut */
+        MemberOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** External Id */
+            external_id: string;
+            manager: components["schemas"]["ManagerOut"] | null;
+            action_status: components["schemas"]["ActionStatus"];
+            /** Contacted At */
+            contacted_at: string | null;
+            /** Monthly Charges */
+            monthly_charges: string;
+            /** Estimated Monthly Loss */
+            estimated_monthly_loss: string;
+            /** Recommendation Id */
+            recommendation_id: string | null;
+            recommendation_status: components["schemas"]["RecommendationStatus"] | null;
+            outcome: components["schemas"]["OutcomeOut"] | null;
+        };
+        /** MemberUpdate */
+        MemberUpdate: {
+            /** Manager Id */
+            manager_id?: string | null;
+            /** @default contacted */
+            action_status: components["schemas"]["ActionStatus"];
+        };
         /** ModelOut */
         ModelOut: {
             /** Id */
@@ -770,10 +1370,106 @@ export interface components {
                 };
             };
         };
+        /**
+         * NotificationKind
+         * @enum {string}
+         */
+        NotificationKind: "high_risk" | "failed_import" | "drift" | "assigned";
+        /** NotificationOut */
+        NotificationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["NotificationKind"];
+            /** Message */
+            message: string;
+            /** Link */
+            link: string;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** NotificationPage */
+        NotificationPage: {
+            /** Items */
+            items: components["schemas"]["NotificationOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Unread */
+            unread: number;
+        };
+        /**
+         * ObservedOut
+         * @description Only what people recorded.
+         */
+        ObservedOut: {
+            /** Contacted */
+            contacted: number;
+            /** Responses */
+            responses: {
+                [key: string]: number;
+            };
+            /** Retained */
+            retained: number;
+            /** Left */
+            left: number;
+            /** Not Known Yet */
+            not_known_yet: number;
+            /** Retained Monthly Revenue */
+            retained_monthly_revenue: string;
+            /** Lost Monthly Revenue */
+            lost_monthly_revenue: string;
+        };
+        /** OutcomeIn */
+        OutcomeIn: {
+            customer_response: components["schemas"]["CustomerResponse"];
+            /**
+             * Retained
+             * @description Leave empty until it is known
+             */
+            retained?: boolean | null;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+        };
+        /** OutcomeOut */
+        OutcomeOut: {
+            customer_response: components["schemas"]["CustomerResponse"];
+            /** Retained */
+            retained: boolean | null;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+        };
         /** Page[AuditEntry] */
         Page_AuditEntry_: {
             /** Items */
             items: components["schemas"]["AuditEntry"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** Page[CampaignOut] */
+        Page_CampaignOut_: {
+            /** Items */
+            items: components["schemas"]["CampaignOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -792,10 +1488,32 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** Page[MemberOut] */
+        Page_MemberOut_: {
+            /** Items */
+            items: components["schemas"]["MemberOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** Page[PriorityRow] */
         Page_PriorityRow_: {
             /** Items */
             items: components["schemas"]["PriorityRow"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** Page[RecommendationOut] */
+        Page_RecommendationOut_: {
+            /** Items */
+            items: components["schemas"]["RecommendationOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -826,6 +1544,16 @@ export interface components {
              * Format: password
              */
             new_password: string;
+        };
+        /** PerformanceOut */
+        PerformanceOut: {
+            estimated: components["schemas"]["EstimateOut"];
+            observed: components["schemas"]["ObservedOut"];
+            /**
+             * Note
+             * @default There is no comparison group, so these figures do not prove that the campaign caused anybody to stay.
+             */
+            note: string;
         };
         /** PredictionOut */
         PredictionOut: {
@@ -873,6 +1601,53 @@ export interface components {
             /** Full Name */
             full_name: string;
         };
+        /** RecommendationOut */
+        RecommendationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             */
+            customer_id: string;
+            /** External Id */
+            external_id: string;
+            status: components["schemas"]["RecommendationStatus"];
+            /** Churn Probability */
+            churn_probability: number;
+            risk_category: components["schemas"]["RiskCategory"];
+            /** Monthly Charges */
+            monthly_charges: string;
+            /** Summary */
+            summary: string;
+            /** Actions */
+            actions: components["schemas"]["ActionOut"][];
+            /** Subject */
+            subject: string;
+            /** Message */
+            message: string;
+            /** Edited */
+            edited: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Review Note */
+            review_note: string | null;
+        };
+        /**
+         * RecommendationStatus
+         * @enum {string}
+         */
+        RecommendationStatus: "pending" | "approved" | "rejected" | "replaced";
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -888,6 +1663,11 @@ export interface components {
             /** Full Name */
             full_name: string;
         };
+        /**
+         * ReportKind
+         * @enum {string}
+         */
+        ReportKind: "risk" | "revenue" | "model";
         /** RevenueSummary */
         RevenueSummary: {
             /** Customers */
@@ -938,6 +1718,13 @@ export interface components {
             /** Contact From */
             contact_from: number | null;
         };
+        /** RiskLimitsIn */
+        RiskLimitsIn: {
+            /** Medium From */
+            medium_from: number;
+            /** High From */
+            high_from: number;
+        };
         /**
          * RoleName
          * @enum {string}
@@ -960,6 +1747,61 @@ export interface components {
             };
             /** Newly High Risk */
             newly_high_risk: number;
+        };
+        /** SegmentOut */
+        SegmentOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            profile: components["schemas"]["SegmentProfile"];
+        };
+        /** SegmentProfile */
+        SegmentProfile: {
+            /** Customers */
+            customers: number;
+            /** Average Tenure Months */
+            average_tenure_months: number | null;
+            /** Average Monthly Charges */
+            average_monthly_charges: string;
+            /** Monthly Revenue */
+            monthly_revenue: string;
+            /** Average Churn Probability */
+            average_churn_probability: number | null;
+            /** High Risk Customers */
+            high_risk_customers: number;
+            /** Expected Monthly Loss */
+            expected_monthly_loss: string | null;
+            most_common_contract: components["schemas"]["CommonValue"] | null;
+            most_common_internet: components["schemas"]["CommonValue"] | null;
+        };
+        /** SegmentQuality */
+        SegmentQuality: {
+            /**
+             * Separation
+             * @description Silhouette: 1 is perfectly separate, 0 overlaps
+             */
+            separation: number;
+            /**
+             * Stability
+             * @description 1 means the same groups come back every time
+             */
+            stability: number;
+        };
+        /** SegmentRunOut */
+        SegmentRunOut: {
+            /** Id */
+            id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Customers */
+            customers: number;
+            quality: components["schemas"]["SegmentQuality"];
+            /** Segments */
+            segments: components["schemas"]["SegmentOut"][];
         };
         /** ServiceOptions */
         ServiceOptions: {
@@ -1396,6 +2238,7 @@ export interface operations {
                 risk?: components["schemas"]["RiskCategory"] | null;
                 contract?: ("Month-to-month" | "One year" | "Two year") | null;
                 plan?: ("DSL" | "Fiber optic" | "No") | null;
+                segment_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -1464,6 +2307,7 @@ export interface operations {
                 risk?: components["schemas"]["RiskCategory"] | null;
                 contract?: ("Month-to-month" | "One year" | "Two year") | null;
                 plan?: ("DSL" | "Fiber optic" | "No") | null;
+                segment_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -1832,26 +2676,6 @@ export interface operations {
             };
         };
     };
-    risk_limits_api_v1_settings_risk_thresholds_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RiskLimits"];
-                };
-            };
-        };
-    };
     revenue_summary_api_v1_revenue_summary_get: {
         parameters: {
             query?: never;
@@ -1922,6 +2746,700 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_PriorityRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_recommendation_api_v1_customers__customer_id__recommendations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recommendations_api_v1_recommendations_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RecommendationStatus"] | null;
+                customer_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RecommendationOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_recommendations__recommendation_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recommendation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaigns_api_v1_campaigns_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CampaignOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_campaign_api_v1_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campaign_api_v1_campaigns__campaign_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_campaign_api_v1_campaigns__campaign_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_customers_api_v1_campaigns__campaign_id__customers_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_MemberOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_campaign_customers_api_v1_campaigns__campaign_id__customers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCustomers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaign_performance_api_v1_campaigns__campaign_id__performance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_campaign_customer_api_v1_campaign_customers__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_campaign_customer_api_v1_campaign_customers__member_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_outcome_api_v1_campaign_customers__member_id__outcome_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutcomeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_managers_api_v1_managers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagerOut"][];
+                };
+            };
+        };
+    };
+    latest_segments_api_v1_segments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentRunOut"] | null;
+                };
+            };
+        };
+    };
+    make_segments_api_v1_segments_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentRunOut"];
+                };
+            };
+        };
+    };
+    input_drift_api_v1_monitoring_drift_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriftOut"];
+                };
+            };
+        };
+    };
+    model_health_api_v1_monitoring_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+        };
+    };
+    download_report_api_v1_reports__kind__get: {
+        parameters: {
+            query?: {
+                first_day?: string | null;
+                last_day?: string | null;
+            };
+            header?: never;
+            path: {
+                kind: components["schemas"]["ReportKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notifications_api_v1_notifications_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_all_notifications_api_v1_notifications_read_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_notification_api_v1_notifications__notification_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_risk_limits_api_v1_settings_risk_thresholds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskLimits"];
+                };
+            };
+        };
+    };
+    change_risk_limits_api_v1_settings_risk_thresholds_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskLimitsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskLimits"];
                 };
             };
             /** @description Validation Error */

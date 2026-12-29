@@ -36,12 +36,19 @@ class ChurnPredictor:
     def load(cls, settings: Settings, version: str | None = None) -> "ChurnPredictor":
         return cls(load_model(settings.models_dir, version), settings)
 
-    def predict(self, customers: pd.DataFrame) -> pd.DataFrame:
+    def predict(
+        self,
+        customers: pd.DataFrame,
+        *,
+        medium_from: float | None = None,
+        high_from: float | None = None,
+    ) -> pd.DataFrame:
+        """Without risk limits, the ones from the settings apply."""
         probability = self._model.predict_proba(customers)[:, 1]
         category = categorize(
             probability,
-            medium_from=self._settings.risk_medium_from,
-            high_from=self._settings.risk_high_from,
+            medium_from=medium_from or self._settings.risk_medium_from,
+            high_from=high_from or self._settings.risk_high_from,
         )
         return pd.DataFrame(
             {

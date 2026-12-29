@@ -47,8 +47,16 @@ def read_filters(
     risk: RiskCategory | None = None,
     contract: Contract | None = None,
     plan: InternetService | None = None,
+    segment_id: Annotated[int | None, Query(ge=1)] = None,
 ) -> CustomerFilter:
-    return CustomerFilter(search=search, status=status, risk=risk, contract=contract, plan=plan)
+    return CustomerFilter(
+        search=search,
+        status=status,
+        risk=risk,
+        contract=contract,
+        plan=plan,
+        segment_id=segment_id,
+    )
 
 
 Filters = Annotated[CustomerFilter, Depends(read_filters)]

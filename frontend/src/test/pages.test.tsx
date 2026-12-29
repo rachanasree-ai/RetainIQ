@@ -66,7 +66,8 @@ test("a page outside the role explains itself and loads nothing", async () => {
   const calls = fakeApi({ "GET /users/me": user("analyst") });
   openApp("/users");
   expect(await screen.findByRole("alert")).toHaveTextContent("Your role cannot open this page");
-  expect(calls.filter((call) => !["/users/me", "/auth/refresh"].includes(call.path))).toEqual([]);
+  const always = ["/users/me", "/auth/refresh", "/notifications"];
+  expect(calls.filter((call) => !always.includes(call.path))).toEqual([]);
 });
 
 test("filters are sent to the API, and an empty result can be cleared", async () => {

@@ -89,10 +89,12 @@ export function BarList({
   data,
   name,
   format,
+  labelWidth = 136,
 }: {
   data: { label: string; value: number }[];
   name: string;
   format: (value: number) => string;
+  labelWidth?: number;
 }) {
   return (
     <ResponsiveContainer width="100%" height={data.length * 40 + 8}>
@@ -101,7 +103,7 @@ export function BarList({
         <YAxis
           type="category"
           dataKey="label"
-          width={136}
+          width={labelWidth}
           axisLine={{ stroke: "var(--field)" }}
           tickLine={false}
           tick={TICK}

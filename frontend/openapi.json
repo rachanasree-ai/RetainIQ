@@ -3,7 +3,7 @@
   "info": {
     "title": "RetainIQ API",
     "description": "Customer churn prediction, revenue intelligence and retention.",
-    "version": "0.3.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -522,6 +522,23 @@
               ],
               "title": "Plan"
             }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment Id"
+            }
           }
         ],
         "responses": {
@@ -695,6 +712,23 @@
                 }
               ],
               "title": "Plan"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment Id"
             }
           }
         ],
@@ -1229,32 +1263,6 @@
         ]
       }
     },
-    "/api/v1/settings/risk-thresholds": {
-      "get": {
-        "tags": [
-          "Predictions"
-        ],
-        "summary": "Risk Limits",
-        "operationId": "risk_limits_api_v1_settings_risk_thresholds_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RiskLimits"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
     "/api/v1/revenue/summary": {
       "get": {
         "tags": [
@@ -1393,6 +1401,1168 @@
         }
       }
     },
+    "/api/v1/customers/{customer_id}/recommendations": {
+      "post": {
+        "tags": [
+          "Retention assistant"
+        ],
+        "summary": "Generate Recommendation",
+        "description": "Suggest actions and a message, based on the newest score. Replaces an undecided one.",
+        "operationId": "generate_recommendation_api_v1_customers__customer_id__recommendations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "customer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recommendations": {
+      "get": {
+        "tags": [
+          "Retention assistant"
+        ],
+        "summary": "List Recommendations",
+        "description": "Newest first.",
+        "operationId": "list_recommendations_api_v1_recommendations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RecommendationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RecommendationOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recommendations/{recommendation_id}/decision": {
+      "post": {
+        "tags": [
+          "Retention assistant"
+        ],
+        "summary": "Decide",
+        "description": "Record a person's decision. RetainIQ never contacts a customer by itself.",
+        "operationId": "decide_api_v1_recommendations__recommendation_id__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "recommendation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Recommendation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "List Campaigns",
+        "operationId": "list_campaigns_api_v1_campaigns_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CampaignOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Create Campaign",
+        "operationId": "create_campaign_api_v1_campaigns_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Get Campaign",
+        "operationId": "get_campaign_api_v1_campaigns__campaign_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Update Campaign",
+        "operationId": "update_campaign_api_v1_campaigns__campaign_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/customers": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "List Campaign Customers",
+        "description": "Highest estimated loss first.",
+        "operationId": "list_campaign_customers_api_v1_campaigns__campaign_id__customers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MemberOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Add Campaign Customers",
+        "description": "Customers without a score, or already in an unfinished campaign, are left out.",
+        "operationId": "add_campaign_customers_api_v1_campaigns__campaign_id__customers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCustomers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/{campaign_id}/performance": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Campaign Performance",
+        "description": "What was estimated and what was observed, never mixed into one figure.",
+        "operationId": "campaign_performance_api_v1_campaigns__campaign_id__performance_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaign-customers/{member_id}": {
+      "patch": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Update Campaign Customer",
+        "description": "Assign a manager, or mark the customer as contacted by a person.",
+        "operationId": "update_campaign_customer_api_v1_campaign_customers__member_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Member Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Remove Campaign Customer",
+        "operationId": "remove_campaign_customer_api_v1_campaign_customers__member_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Member Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaign-customers/{member_id}/outcome": {
+      "put": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Record Outcome",
+        "operationId": "record_outcome_api_v1_campaign_customers__member_id__outcome_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Member Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/managers": {
+      "get": {
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "List Managers",
+        "description": "People to whom a campaign customer can be assigned.",
+        "operationId": "list_managers_api_v1_managers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ManagerOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Managers Api V1 Managers Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/segments": {
+      "get": {
+        "tags": [
+          "Segments"
+        ],
+        "summary": "Latest Segments",
+        "description": "The newest segments, or null when none were made yet.",
+        "operationId": "latest_segments_api_v1_segments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SegmentRunOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Segments Api V1 Segments Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/segments/runs": {
+      "post": {
+        "tags": [
+          "Segments"
+        ],
+        "summary": "Make Segments",
+        "description": "Group the active customers again. This replaces the current segments.",
+        "operationId": "make_segments_api_v1_segments_runs_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentRunOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/monitoring/drift": {
+      "get": {
+        "tags": [
+          "Monitoring"
+        ],
+        "summary": "Input Drift",
+        "description": "How much the customers changed between the first and the newest scoring run.",
+        "operationId": "input_drift_api_v1_monitoring_drift_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriftOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/monitoring/health": {
+      "get": {
+        "tags": [
+          "Monitoring"
+        ],
+        "summary": "Model Health",
+        "operationId": "model_health_api_v1_monitoring_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/{kind}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Download Report",
+        "description": "A CSV file. Both days are included, and leaving them out means all time.",
+        "operationId": "download_report_api_v1_reports__kind__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportKind"
+            }
+          },
+          {
+            "name": "first_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First Day"
+            }
+          },
+          {
+            "name": "last_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "List Notifications",
+        "operationId": "list_notifications_api_v1_notifications_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Read All Notifications",
+        "operationId": "read_all_notifications_api_v1_notifications_read_all_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notifications/{notification_id}/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Read Notification",
+        "operationId": "read_notification_api_v1_notifications__notification_id__read_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/risk-thresholds": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get Risk Limits",
+        "operationId": "get_risk_limits_api_v1_settings_risk_thresholds_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskLimits"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Change Risk Limits",
+        "description": "Existing scores keep their category until the customers are scored again.",
+        "operationId": "change_risk_limits_api_v1_settings_risk_thresholds_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskLimitsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskLimits"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/audit-logs": {
       "get": {
         "tags": [
@@ -1510,6 +2680,100 @@
   },
   "components": {
     "schemas": {
+      "ActionOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "title",
+          "reason"
+        ],
+        "title": "ActionOut"
+      },
+      "ActionStatus": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "contacted"
+        ],
+        "title": "ActionStatus"
+      },
+      "AddCustomers": {
+        "properties": {
+          "customer_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "maxItems": 200,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Ids"
+          },
+          "highest_loss": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest Loss"
+          },
+          "segment_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AddCustomers",
+        "description": "Either name the customers, or take those with the highest expected loss."
+      },
+      "AddedOut": {
+        "properties": {
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added"
+        ],
+        "title": "AddedOut"
+      },
       "AuditEntry": {
         "properties": {
           "id": {
@@ -1597,6 +2861,179 @@
           "file"
         ],
         "title": "Body_import_customers_api_v1_ingestion_jobs_post"
+      },
+      "CampaignIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "CampaignIn"
+      },
+      "CampaignOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CampaignStatus"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "contacted": {
+            "type": "integer",
+            "title": "Contacted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "goal",
+          "status",
+          "starts_on",
+          "ends_on",
+          "created_at",
+          "customers",
+          "contacted"
+        ],
+        "title": "CampaignOut"
+      },
+      "CampaignStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "active",
+          "completed"
+        ],
+        "title": "CampaignStatus"
+      },
+      "CampaignUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Name",
+            "default": ""
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On",
+            "default": "0001-01-01"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On",
+            "default": "9999-12-31"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CampaignStatus",
+            "default": "draft"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CampaignUpdate",
+        "description": "Send only what changes. The status goes from draft to active to completed."
+      },
+      "CommonValue": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "share"
+        ],
+        "title": "CommonValue"
       },
       "CustomerIn": {
         "properties": {
@@ -1771,6 +3208,15 @@
         ],
         "title": "CustomerOut"
       },
+      "CustomerResponse": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "declined",
+          "no_answer"
+        ],
+        "title": "CustomerResponse"
+      },
       "CustomerStatus": {
         "type": "string",
         "enum": [
@@ -1857,6 +3303,162 @@
           "manual"
         ],
         "title": "DataSource"
+      },
+      "DecisionIn": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "description": "Approve or reject. The text may be corrected while approving."
+      },
+      "DriftLevel": {
+        "type": "string",
+        "enum": [
+          "stable",
+          "watch",
+          "drift"
+        ],
+        "title": "DriftLevel"
+      },
+      "DriftOut": {
+        "properties": {
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "first_run": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Run"
+          },
+          "latest_run": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Run"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriftLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureDriftOut"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "first_run",
+          "latest_run",
+          "level",
+          "features"
+        ],
+        "title": "DriftOut"
+      },
+      "EstimateOut": {
+        "properties": {
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "monthly_revenue_at_start": {
+            "type": "string",
+            "title": "Monthly Revenue At Start"
+          },
+          "estimated_monthly_loss": {
+            "type": "string",
+            "title": "Estimated Monthly Loss"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customers",
+          "monthly_revenue_at_start",
+          "estimated_monthly_loss"
+        ],
+        "title": "EstimateOut",
+        "description": "Fixed on the day each customer joined the campaign."
       },
       "ExplanationOut": {
         "properties": {
@@ -2006,6 +3608,44 @@
         ],
         "title": "Factor"
       },
+      "FeatureDriftOut": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "psi": {
+            "type": "number",
+            "title": "Psi"
+          },
+          "level": {
+            "$ref": "#/components/schemas/DriftLevel"
+          },
+          "before": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Before"
+          },
+          "now": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "psi",
+          "level",
+          "before",
+          "now"
+        ],
+        "title": "FeatureDriftOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2018,6 +3658,91 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "trained_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trained At"
+          },
+          "last_scored_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Scored At"
+          },
+          "active_customers": {
+            "type": "integer",
+            "title": "Active Customers"
+          },
+          "scored_by_this_model": {
+            "type": "integer",
+            "title": "Scored By This Model"
+          },
+          "left_after_scoring": {
+            "type": "integer",
+            "title": "Left After Scoring"
+          },
+          "left_and_flagged": {
+            "type": "integer",
+            "title": "Left And Flagged"
+          },
+          "drift_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriftLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "advice": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Advice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "trained_at",
+          "last_scored_at",
+          "active_customers",
+          "scored_by_this_model",
+          "left_after_scoring",
+          "left_and_flagged",
+          "drift_level",
+          "advice"
+        ],
+        "title": "HealthOut"
       },
       "HistoryEntry": {
         "properties": {
@@ -2220,6 +3945,146 @@
         ],
         "title": "LoginRequest"
       },
+      "ManagerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name"
+        ],
+        "title": "ManagerOut"
+      },
+      "MemberOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Id"
+          },
+          "external_id": {
+            "type": "string",
+            "title": "External Id"
+          },
+          "manager": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "action_status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          },
+          "contacted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contacted At"
+          },
+          "monthly_charges": {
+            "type": "string",
+            "title": "Monthly Charges"
+          },
+          "estimated_monthly_loss": {
+            "type": "string",
+            "title": "Estimated Monthly Loss"
+          },
+          "recommendation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Id"
+          },
+          "recommendation_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "customer_id",
+          "external_id",
+          "manager",
+          "action_status",
+          "contacted_at",
+          "monthly_charges",
+          "estimated_monthly_loss",
+          "recommendation_id",
+          "recommendation_status",
+          "outcome"
+        ],
+        "title": "MemberOut"
+      },
+      "MemberUpdate": {
+        "properties": {
+          "manager_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Id"
+          },
+          "action_status": {
+            "$ref": "#/components/schemas/ActionStatus",
+            "default": "contacted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MemberUpdate"
+      },
       "ModelOut": {
         "properties": {
           "id": {
@@ -2270,6 +4135,210 @@
         ],
         "title": "ModelOut"
       },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "high_risk",
+          "failed_import",
+          "drift",
+          "assigned"
+        ],
+        "title": "NotificationKind"
+      },
+      "NotificationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "message",
+          "link",
+          "read_at",
+          "created_at"
+        ],
+        "title": "NotificationOut"
+      },
+      "NotificationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "unread"
+        ],
+        "title": "NotificationPage"
+      },
+      "ObservedOut": {
+        "properties": {
+          "contacted": {
+            "type": "integer",
+            "title": "Contacted"
+          },
+          "responses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/CustomerResponse"
+            },
+            "type": "object",
+            "title": "Responses"
+          },
+          "retained": {
+            "type": "integer",
+            "title": "Retained"
+          },
+          "left": {
+            "type": "integer",
+            "title": "Left"
+          },
+          "not_known_yet": {
+            "type": "integer",
+            "title": "Not Known Yet"
+          },
+          "retained_monthly_revenue": {
+            "type": "string",
+            "title": "Retained Monthly Revenue"
+          },
+          "lost_monthly_revenue": {
+            "type": "string",
+            "title": "Lost Monthly Revenue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "contacted",
+          "responses",
+          "retained",
+          "left",
+          "not_known_yet",
+          "retained_monthly_revenue",
+          "lost_monthly_revenue"
+        ],
+        "title": "ObservedOut",
+        "description": "Only what people recorded."
+      },
+      "OutcomeIn": {
+        "properties": {
+          "customer_response": {
+            "$ref": "#/components/schemas/CustomerResponse"
+          },
+          "retained": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained",
+            "description": "Leave empty until it is known"
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Observed On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "customer_response",
+          "observed_on"
+        ],
+        "title": "OutcomeIn"
+      },
+      "OutcomeOut": {
+        "properties": {
+          "customer_response": {
+            "$ref": "#/components/schemas/CustomerResponse"
+          },
+          "retained": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained"
+          },
+          "observed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Observed On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_response",
+          "retained",
+          "observed_on"
+        ],
+        "title": "OutcomeOut"
+      },
       "Page_AuditEntry_": {
         "properties": {
           "items": {
@@ -2300,6 +4369,37 @@
           "page_size"
         ],
         "title": "Page[AuditEntry]"
+      },
+      "Page_CampaignOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[CampaignOut]"
       },
       "Page_CustomerOut_": {
         "properties": {
@@ -2332,6 +4432,37 @@
         ],
         "title": "Page[CustomerOut]"
       },
+      "Page_MemberOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MemberOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[MemberOut]"
+      },
       "Page_PriorityRow_": {
         "properties": {
           "items": {
@@ -2362,6 +4493,37 @@
           "page_size"
         ],
         "title": "Page[PriorityRow]"
+      },
+      "Page_RecommendationOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[RecommendationOut]"
       },
       "Page_UserOut_": {
         "properties": {
@@ -2418,6 +4580,27 @@
           "new_password"
         ],
         "title": "PasswordChange"
+      },
+      "PerformanceOut": {
+        "properties": {
+          "estimated": {
+            "$ref": "#/components/schemas/EstimateOut"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/ObservedOut"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "There is no comparison group, so these figures do not prove that the campaign caused anybody to stay."
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated",
+          "observed"
+        ],
+        "title": "PerformanceOut"
       },
       "PredictionOut": {
         "properties": {
@@ -2524,6 +4707,130 @@
         ],
         "title": "ProfileUpdate"
       },
+      "RecommendationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Id"
+          },
+          "external_id": {
+            "type": "string",
+            "title": "External Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecommendationStatus"
+          },
+          "churn_probability": {
+            "type": "number",
+            "title": "Churn Probability"
+          },
+          "risk_category": {
+            "$ref": "#/components/schemas/RiskCategory"
+          },
+          "monthly_charges": {
+            "type": "string",
+            "title": "Monthly Charges"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionOut"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "edited": {
+            "type": "boolean",
+            "title": "Edited"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "customer_id",
+          "external_id",
+          "status",
+          "churn_probability",
+          "risk_category",
+          "monthly_charges",
+          "summary",
+          "actions",
+          "subject",
+          "message",
+          "edited",
+          "created_at",
+          "reviewed_by",
+          "reviewed_at",
+          "review_note"
+        ],
+        "title": "RecommendationOut"
+      },
+      "RecommendationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "replaced"
+        ],
+        "title": "RecommendationStatus"
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -2553,6 +4860,15 @@
           "full_name"
         ],
         "title": "RegisterRequest"
+      },
+      "ReportKind": {
+        "type": "string",
+        "enum": [
+          "risk",
+          "revenue",
+          "model"
+        ],
+        "title": "ReportKind"
       },
       "RevenueSummary": {
         "properties": {
@@ -2652,6 +4968,29 @@
         "title": "RiskLimits",
         "description": "Where each risk category starts, and from which probability contact is advised."
       },
+      "RiskLimitsIn": {
+        "properties": {
+          "medium_from": {
+            "type": "number",
+            "maximum": 0.98,
+            "minimum": 0.01,
+            "title": "Medium From"
+          },
+          "high_from": {
+            "type": "number",
+            "maximum": 0.99,
+            "minimum": 0.02,
+            "title": "High From"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "medium_from",
+          "high_from"
+        ],
+        "title": "RiskLimitsIn"
+      },
       "RoleName": {
         "type": "string",
         "enum": [
@@ -2700,6 +5039,170 @@
           "newly_high_risk"
         ],
         "title": "ScoringRunOut"
+      },
+      "SegmentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/SegmentProfile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "profile"
+        ],
+        "title": "SegmentOut"
+      },
+      "SegmentProfile": {
+        "properties": {
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "average_tenure_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Tenure Months"
+          },
+          "average_monthly_charges": {
+            "type": "string",
+            "title": "Average Monthly Charges"
+          },
+          "monthly_revenue": {
+            "type": "string",
+            "title": "Monthly Revenue"
+          },
+          "average_churn_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Churn Probability"
+          },
+          "high_risk_customers": {
+            "type": "integer",
+            "title": "High Risk Customers"
+          },
+          "expected_monthly_loss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Monthly Loss"
+          },
+          "most_common_contract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommonValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "most_common_internet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommonValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "customers",
+          "average_tenure_months",
+          "average_monthly_charges",
+          "monthly_revenue",
+          "average_churn_probability",
+          "high_risk_customers",
+          "expected_monthly_loss",
+          "most_common_contract",
+          "most_common_internet"
+        ],
+        "title": "SegmentProfile"
+      },
+      "SegmentQuality": {
+        "properties": {
+          "separation": {
+            "type": "number",
+            "title": "Separation",
+            "description": "Silhouette: 1 is perfectly separate, 0 overlaps"
+          },
+          "stability": {
+            "type": "number",
+            "title": "Stability",
+            "description": "1 means the same groups come back every time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "separation",
+          "stability"
+        ],
+        "title": "SegmentQuality"
+      },
+      "SegmentRunOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/SegmentQuality"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "customers",
+          "quality",
+          "segments"
+        ],
+        "title": "SegmentRunOut"
       },
       "ServiceOptions": {
         "properties": {

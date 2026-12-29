@@ -22,7 +22,12 @@ export const failure = (code: number, message: string, details: unknown = null) 
 /** Replaces the network for a signed-in user. Keys look like "GET /customers". */
 export function fakeApi(answers: Record<string, Answer>): Call[] {
   const calls: Call[] = [];
-  const known: typeof answers = { "POST /auth/refresh": { access_token: "t" }, ...answers };
+  const known: typeof answers = {
+    "POST /auth/refresh": { access_token: "t" },
+    "GET /notifications": { items: [], total: 0, page: 1, page_size: 1, unread: 0 },
+    "GET /segments": null,
+    ...answers,
+  };
   vi.stubGlobal("fetch", async (address: string, init: RequestInit) => {
     const url = new URL(address, "http://localhost");
     const body = typeof init.body === "string" ? JSON.parse(init.body) : init.body;

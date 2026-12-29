@@ -14,7 +14,7 @@ from app.models import ModelVersion
 
 class ModelProvider:
     def __init__(self, settings: Settings):
-        self._settings = settings
+        self.settings = settings
         self._loaded: ChurnPredictor | None = None
         self._lock = threading.Lock()
 
@@ -25,7 +25,7 @@ class ModelProvider:
         with self._lock:
             if self._loaded is None or self._loaded.version != version.version:
                 try:
-                    self._loaded = ChurnPredictor.load(self._settings, version.version)
+                    self._loaded = ChurnPredictor.load(self.settings, version.version)
                 except ModelNotAvailableError as error:
                     raise ServiceUnavailableError(
                         f"The file of model {version.version} is missing or changed"

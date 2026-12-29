@@ -6,7 +6,14 @@ from sqlalchemy import Select, func, insert, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, aliased
 
-from app.models import SCHEMA, Customer, CustomerPrediction, CustomerStatus, Subscription
+from app.models import (
+    SCHEMA,
+    Customer,
+    CustomerPrediction,
+    CustomerStatus,
+    SegmentMember,
+    Subscription,
+)
 
 # The newest prediction of every customer.
 _newest = (
@@ -43,6 +50,7 @@ class CustomerFilter:
     risk: str | None = None
     contract: str | None = None
     plan: str | None = None
+    segment_id: int | None = None
 
 
 def customers_with_details(*columns) -> Select:
@@ -112,4 +120,9 @@ def _apply(query: Select, filters: CustomerFilter) -> Select:
         query = query.where(Subscription.contract_type == filters.contract)
     if filters.plan:
         query = query.where(Subscription.internet_service == filters.plan)
+    if filters.segment_id:
+        members = select(SegmentMember.customer_id).where(
+            SegmentMember.segment_id == filters.segment_id
+        )
+        query = query.where(Customer.id.in_(members))
     return query

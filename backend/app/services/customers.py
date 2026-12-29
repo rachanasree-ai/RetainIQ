@@ -18,6 +18,8 @@ from app.models import (
     DataIngestionJob,
     DataSource,
     JobStatus,
+    NotificationKind,
+    RoleName,
     Subscription,
     User,
 )
@@ -25,6 +27,7 @@ from app.repositories.customers import CustomerFilter, CustomerRecord, CustomerR
 from app.schemas.customers import EXTERNAL_ID_PATTERN, CustomerIn, CustomerUpdate
 from app.services import audit
 from app.services.customer_mapping import export_row, rows_from_frame
+from app.services.notifications import notify, users_with_role
 
 
 class CustomerService:
@@ -113,6 +116,14 @@ class CustomerService:
         self._session.flush()
         summary = {"added": job.rows_added, "skipped": job.rows_skipped, "errors": len(errors)}
         audit.record(self._session, user.id, "import", "ingestion_job", job.id, summary)
+        if errors:
+            notify(
+                self._session,
+                [user.id, *users_with_role(self._session, RoleName.ADMIN)],
+                NotificationKind.FAILED_IMPORT,
+                f"The import of {job.file_name[:200]} failed. Nothing was added.",
+                "/customers/import",
+            )
         self._session.commit()
         if errors:
             details = {"job_id": str(job.id), "issues": issues}

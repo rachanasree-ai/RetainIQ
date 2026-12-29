@@ -7,6 +7,7 @@ import { useCustomer, useRiskLimits } from "../api/queries";
 import type { Customer, Explanation, Factor, HistoryEntry, Prediction } from "../api/types";
 import { useSession } from "../auth/session";
 import { RiskHistoryChart } from "../components/charts";
+import { RetentionPanel } from "../components/Recommendation";
 import { RiskScale } from "../components/risk";
 import { EmptyState, Loaded } from "../components/states";
 import { useToast } from "../components/toast";
@@ -56,7 +57,10 @@ function Profile({ customer }: { customer: Customer }) {
         }
       />
       {latest ? (
-        <Risk customer={customer} latest={latest} />
+        <>
+          <Risk customer={customer} latest={latest} />
+          {active && <RetentionPanel customer={customer} />}
+        </>
       ) : (
         <Panel>
           <EmptyState title="No score yet">

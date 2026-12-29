@@ -1,6 +1,6 @@
 # RetainIQ
 
-Customer churn prediction and revenue intelligence platform.
+Customer churn prediction, revenue intelligence and retention platform.
 
 RetainIQ helps subscription businesses see which customers are likely to leave, what drives the risk, and how much revenue is exposed, so that teams can contact the right customers first.
 
@@ -10,6 +10,9 @@ RetainIQ helps subscription businesses see which customers are likely to leave, 
 - **Explainable results:** the main reasons behind each prediction
 - **Revenue intelligence:** expected monthly loss, high-risk revenue and a ranked contact list
 - **Customer management:** search, filters, CSV import and export, plan and prediction history
+- **Retention assistant:** suggested actions and a draft message for each customer, always approved by a person
+- **Segments and campaigns:** customer groups found with K-Means, and campaigns that keep estimates and real outcomes apart
+- **Monitoring and reports:** data drift, model health, notifications and CSV reports
 - **Secure access:** login with three roles (Admin, Analyst, Customer Success Manager) and an activity log
 - **Dashboard:** interactive charts, light and dark themes, and a phone layout
 
@@ -83,21 +86,13 @@ Create the tables, load the demo customers and add an administrator:
 .venv\Scripts\python.exe -m app.cli create-admin you@example.com "Your Name"
 ```
 
-**3. Start the API**
+**3. Start RetainIQ** from the project folder
 
 ```powershell
-.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --reload
+.\start.cmd
 ```
 
-**4. Start the web app** in a second terminal, from the project folder
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open <http://localhost:5173>. The API documentation is at <http://localhost:8000/docs>.
+It updates the tables, starts the API and opens the web app at <http://localhost:5173>. The API documentation is at <http://localhost:8000/docs>.
 
 ## Tests
 
@@ -119,13 +114,6 @@ frontend/
   src/          Pages, components and API client
 docs/           Data analysis and model reports
 ```
-
-## Roadmap
-
-- Retention assistant with human approval
-- Campaigns and customer segments
-- Reports and notifications
-- Model monitoring
 
 ## Dataset
 
