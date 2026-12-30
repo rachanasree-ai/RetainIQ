@@ -2,6 +2,8 @@
 
 Customer churn prediction, revenue intelligence and retention platform.
 
+**Live demo:** <https://retain-iq-eight.vercel.app> (the first load can take a minute or two while the free server wakes up)
+
 RetainIQ helps subscription businesses see which customers are likely to leave, what drives the risk, and how much revenue is exposed, so that teams can contact the right customers first.
 
 ## Features
