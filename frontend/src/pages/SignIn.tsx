@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { api, signIn } from "../api/client";
 import type { User } from "../api/types";
 import { USER_KEY } from "../auth/keys";
+import { signUpOpen } from "../auth/signUp";
 import { ErrorState } from "../components/states";
 import { Button, TextField } from "../components/ui";
 
@@ -46,12 +47,14 @@ export function LoginPage() {
           {login.isPending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      <p className="mt-6 text-muted">
-        New here?{" "}
-        <Link to="/register" className="font-semibold text-accent underline underline-offset-2">
-          Create an account
-        </Link>
-      </p>
+      {signUpOpen() && (
+        <p className="mt-6 text-muted">
+          New here?{" "}
+          <Link to="/register" className="font-semibold text-accent underline underline-offset-2">
+            Create an account
+          </Link>
+        </p>
+      )}
     </Entrance>
   );
 }

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Cookie, Request, Response, status
 
 from app.api.deps import SessionDep, SettingsDep
 from app.core.config import Settings
-from app.core.errors import UnauthorizedError
+from app.core.errors import PermissionDeniedError, UnauthorizedError
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 from app.services.auth import AuthService, Tokens
 
@@ -17,6 +17,8 @@ RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_sc
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(body: RegisterRequest, session: SessionDep, settings: SettingsDep) -> UserOut:
     """Create a Customer Success Manager account."""
+    if not settings.allow_sign_up:
+        raise PermissionDeniedError("Creating accounts is turned off. Sign in instead.")
     user = AuthService(session, settings).register(
         body.email, body.password.get_secret_value(), body.full_name
     )

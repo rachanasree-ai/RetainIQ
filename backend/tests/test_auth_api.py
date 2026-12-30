@@ -1,12 +1,16 @@
 """Accounts, sessions and roles, through the real API."""
 
+import threading
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core import security
 from app.core.security import LoginLimiter, create_access_token
 from app.models import RoleName
 
@@ -33,6 +37,16 @@ def bearer(token: str) -> dict:
 def test_registration_never_gives_a_higher_role(client):
     body = {"email": "x@example.com", "password": PASSWORD, "full_name": "X", "role": "admin"}
     assert client.post(f"{AUTH}/register", json=body).json()["role"] == RoleName.MANAGER
+
+
+def test_with_sign_up_off_existing_accounts_still_sign_in(client, account):
+    client.app.state.settings = client.app.state.settings.model_copy(
+        update={"allow_sign_up": False}
+    )
+    body = {"email": "new@example.com", "password": PASSWORD, "full_name": "New"}
+    assert client.post(f"{AUTH}/register", json=body).status_code == 403
+    assert login(client).status_code == 200
+    assert login(client, email="new@example.com").status_code == 401
 
 
 def test_an_email_can_be_used_once_in_any_letter_case(client, account):
@@ -188,3 +202,29 @@ def test_restricted_actions_need_the_right_role(sign_in, method, path, allowed):
     ]:
         refused = sign_in(role).request(method, f"/api/v1{path}").status_code == 403
         assert refused == (name not in allowed), name
+
+
+def test_many_logins_at_once_check_only_a_few_passwords_together(monkeypatch):
+    """Each check needs about 64 MB, so twenty together would crash a small server."""
+    running, most, lock = 0, 0, threading.Lock()
+
+    class SlowHasher:
+        def verify(self, *_):
+            nonlocal running, most
+            with lock:
+                running += 1
+                most = max(most, running)
+            time.sleep(0.01)
+            with lock:
+                running -= 1
+            return True
+
+        def hash(self, _):
+            return "hash" if self.verify() else ""
+
+    monkeypatch.setattr(security, "_hasher", SlowHasher())
+    with ThreadPoolExecutor(20) as pool:
+        checks = [pool.submit(security.verify_password, "x", "y") for _ in range(10)]
+        checks += [pool.submit(security.hash_password, "x") for _ in range(10)]
+        assert all(check.result() for check in checks)
+    assert most == security.PASSWORD_CHECKS_AT_ONCE

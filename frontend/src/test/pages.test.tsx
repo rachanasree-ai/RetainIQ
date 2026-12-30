@@ -42,6 +42,17 @@ test("a visitor signs in and lands on the page they asked for", async () => {
   expect(await screen.findByRole("link", { name: "7590-VHVEG" })).toBeInTheDocument();
 });
 
+test("with sign-up off, a visitor can only sign in", async () => {
+  vi.stubEnv("VITE_SIGN_UP", "off");
+  fakeApi({
+    "GET /users/me": () => failure(401, "Sign in"),
+    "POST /auth/refresh": () => failure(401, "Sign in"),
+  });
+  openApp("/register");
+  expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Create an account" })).not.toBeInTheDocument();
+});
+
 test("signing out returns to the sign-in page", async () => {
   fakeApi({
     "GET /users/me": user(),

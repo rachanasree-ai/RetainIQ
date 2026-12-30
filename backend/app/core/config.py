@@ -39,6 +39,7 @@ class Settings(BaseSettings):
 
     access_token_minutes: int = Field(default=15, ge=1)
     refresh_token_days: int = Field(default=7, ge=1)
+    allow_sign_up: bool = True  # set to false to let only existing accounts in
     cookie_secure: bool = False  # set to true when the site is served over HTTPS
     allowed_origins: list[str] = ["http://localhost:5173"]
     max_upload_mb: int = Field(default=5, ge=1)

@@ -94,6 +94,10 @@ Create the tables, load the demo customers and add an administrator:
 
 It updates the tables, starts the API and opens the web app at <http://localhost:5173>. The API documentation is at <http://localhost:8000/docs>.
 
+## Hosting
+
+`render.yaml` describes the API for [Render](https://render.com), and `frontend/vercel.json` the website for [Vercel](https://vercel.com), with `frontend` as its root directory. The database stays on Supabase. Render asks for the connection string and password, which are never stored in this repository.
+
 ## Tests
 
 Run the first command in `backend` and the second in `frontend`:

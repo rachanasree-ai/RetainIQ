@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router";
 
 import { ApiError } from "./api/client";
 import { RequireRole, RequireSession } from "./auth/RequireSession";
+import { signUpOpen } from "./auth/signUp";
 import { AppShell } from "./components/AppShell";
 import { EmptyState } from "./components/states";
 import { ToastProvider } from "./components/ToastProvider";
@@ -49,7 +50,7 @@ export function App({ client }: { client: QueryClient }) {
       <ToastProvider>
         <Routes>
           <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
+          {signUpOpen() && <Route path="register" element={<RegisterPage />} />}
           <Route element={<RequireSession />}>
             <Route element={<AppShell />}>
               <Route index element={<DashboardPage />} />

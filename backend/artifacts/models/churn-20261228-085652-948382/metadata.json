@@ -1,0 +1,245 @@
+{
+  "version": "churn-20261228-085652-948382",
+  "created_at": "2026-12-28T08:56:52+00:00",
+  "model_sha256": "db313dce7f1f131488c1534d7a4b04a66e58f58b2454ffedc4157aa6d54862f6",
+  "algorithm": "Logistic Regression",
+  "options": {
+    "alpha": 1
+  },
+  "calibration": "none",
+  "threshold": 0.24,
+  "costs": {
+    "missed_churner": 3.0,
+    "unneeded_contact": 1.0
+  },
+  "random_seed": 42,
+  "training_rows": 5634,
+  "training_churn_rate": 0.2653532126375577,
+  "training_data_sha256": "e9fc8b0a5113cae07fd51b335e12222e364c30c173359710aa23bcfb2bff87a2",
+  "libraries": {
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.5.0",
+    "shap": "0.54.1",
+    "pandas": "3.1.2"
+  },
+  "cross_validation": {
+    "models": {
+      "Logistic Regression": {
+        "pr_auc_mean": 0.6744213960824695,
+        "pr_auc_standard_error": 0.008216619633559956,
+        "options": {
+          "alpha": 1
+        },
+        "pr_auc": 0.6724541721822147,
+        "roc_auc": 0.8506859863877416,
+        "brier": 0.13270654745287824,
+        "threshold": 0.24,
+        "accuracy": 0.7421015264465743,
+        "precision": 0.5085435313262815,
+        "recall": 0.8361204013377926,
+        "f1": 0.6324310650139134,
+        "true_positives": 1250,
+        "false_positives": 1208,
+        "false_negatives": 245,
+        "true_negatives": 2931
+      },
+      "Decision Tree": {
+        "pr_auc_mean": 0.6417316530037352,
+        "pr_auc_standard_error": 0.013864220377120566,
+        "options": {
+          "min_samples_leaf": 50,
+          "max_depth": 8
+        },
+        "pr_auc": 0.6401943813747987,
+        "roc_auc": 0.83517159962216,
+        "brier": 0.1383199037044801,
+        "threshold": 0.2,
+        "accuracy": 0.7097976570820022,
+        "precision": 0.47401633259094283,
+        "recall": 0.854180602006689,
+        "f1": 0.6096920506087372,
+        "true_positives": 1277,
+        "false_positives": 1417,
+        "false_negatives": 218,
+        "true_negatives": 2722
+      },
+      "Random Forest": {
+        "pr_auc_mean": 0.6613030292063591,
+        "pr_auc_standard_error": 0.00827029643619831,
+        "options": {
+          "min_samples_leaf": 5,
+          "max_features": "sqrt",
+          "max_depth": 8
+        },
+        "pr_auc": 0.6574803367772839,
+        "roc_auc": 0.8452709805819673,
+        "brier": 0.135901022851007,
+        "threshold": 0.28,
+        "accuracy": 0.7492012779552716,
+        "precision": 0.517566409597258,
+        "recall": 0.8080267558528428,
+        "f1": 0.6309741446852964,
+        "true_positives": 1208,
+        "false_positives": 1126,
+        "false_negatives": 287,
+        "true_negatives": 3013
+      },
+      "XGBoost": {
+        "pr_auc_mean": 0.6694533109252774,
+        "pr_auc_standard_error": 0.010431862976349857,
+        "options": {
+          "subsample": 0.7,
+          "reg_lambda": 10,
+          "n_estimators": 200,
+          "min_child_weight": 5,
+          "max_depth": 2,
+          "learning_rate": 0.1,
+          "colsample_bytree": 1.0
+        },
+        "pr_auc": 0.6662219682103914,
+        "roc_auc": 0.8481270822205935,
+        "brier": 0.13389132916927338,
+        "threshold": 0.26,
+        "accuracy": 0.751863684771033,
+        "precision": 0.5208065208065208,
+        "recall": 0.8120401337792642,
+        "f1": 0.6346053319393622,
+        "true_positives": 1214,
+        "false_positives": 1117,
+        "false_negatives": 281,
+        "true_negatives": 3022
+      }
+    },
+    "feature_choices": {
+      "Chosen features": {
+        "pr_auc": 0.6744213960824695,
+        "difference": 0.0
+      },
+      "Tenure without the logarithm": {
+        "pr_auc": 0.6599113118334353,
+        "difference": -0.014510084249034261
+      },
+      "Also total_charges": {
+        "pr_auc": 0.6744449022268875,
+        "difference": 2.3506144417928532e-05
+      },
+      "Also monthly_charges": {
+        "pr_auc": 0.674424469871888,
+        "difference": 3.073789418506223e-06
+      },
+      "Also gender and senior_citizen": {
+        "pr_auc": 0.6733283147267379,
+        "difference": -0.001093081355731762
+      }
+    },
+    "price_explained_by_services": 0.9988301898477664,
+    "class_weighting": {
+      "No weighting": {
+        "pr_auc": 0.6724541721822147,
+        "roc_auc": 0.8506859863877416,
+        "brier": 0.13270654745287824,
+        "calibration_error": 0.007305675822260684,
+        "average_probability": 0.2655504353799111
+      },
+      "Balanced weighting": {
+        "pr_auc": 0.6713927795761283,
+        "roc_auc": 0.8506124546588008,
+        "brier": 0.16153811553959027,
+        "calibration_error": 0.14599057237769628,
+        "average_probability": 0.41134378501525404
+      }
+    },
+    "calibration": {
+      "none": {
+        "pr_auc": 0.6724541721822147,
+        "roc_auc": 0.8506859863877416,
+        "brier": 0.13270654745287824,
+        "calibration_error": 0.007305675822260684,
+        "average_probability": 0.2655504353799111
+      },
+      "sigmoid": {
+        "pr_auc": 0.6724746325421153,
+        "roc_auc": 0.8506661085796983,
+        "brier": 0.1327123626695475,
+        "calibration_error": 0.008779811420412821,
+        "average_probability": 0.26551130666545053
+      },
+      "isotonic": {
+        "pr_auc": 0.6633457493861782,
+        "roc_auc": 0.8485041141406363,
+        "brier": 0.13258418735134603,
+        "calibration_error": 0.009074847924289245,
+        "average_probability": 0.2658689196444042
+      }
+    },
+    "decision": {
+      "threshold": 0.24,
+      "accuracy": 0.7421015264465743,
+      "precision": 0.5085435313262815,
+      "recall": 0.8361204013377926,
+      "f1": 0.6324310650139134,
+      "true_positives": 1250,
+      "false_positives": 1208,
+      "false_negatives": 245,
+      "true_negatives": 2931
+    },
+    "threshold_by_cost_ratio": {
+      "1": 0.49,
+      "2": 0.37,
+      "3": 0.24,
+      "5": 0.18,
+      "10": 0.08
+    },
+    "groups": {
+      "gender": {
+        "Female": {
+          "customers": 2801,
+          "observed_churn": 0.26633345233845057,
+          "average_probability": 0.2683097018916046,
+          "recall": 0.8445040214477212,
+          "precision": 0.5134474327628362
+        },
+        "Male": {
+          "customers": 2833,
+          "observed_churn": 0.2643840451817861,
+          "average_probability": 0.26282233601554345,
+          "recall": 0.8277703604806409,
+          "precision": 0.503655564581641
+        }
+      },
+      "senior_citizen": {
+        "No": {
+          "customers": 4714,
+          "observed_churn": 0.23695375477301656,
+          "average_probability": 0.2407156068311487,
+          "recall": 0.8111011638316921,
+          "precision": 0.49212384573601303
+        },
+        "Yes": {
+          "customers": 920,
+          "observed_churn": 0.4108695652173913,
+          "average_probability": 0.39280193731346097,
+          "recall": 0.91005291005291,
+          "precision": 0.5575364667747164
+        }
+      }
+    }
+  },
+  "importance": {
+    "tenure_months": 0.6828663592767452,
+    "internet_service": 0.6364955742709721,
+    "contract": 0.5971285888831374,
+    "multiple_lines": 0.19575460763023889,
+    "paperless_billing": 0.18256059024318402,
+    "payment_method": 0.16109309505963337,
+    "streaming_movies": 0.152049686867128,
+    "streaming_tv": 0.14872630831782957,
+    "online_security": 0.14275345763728972,
+    "tech_support": 0.12250092107420667,
+    "phone_service": 0.10829898933778413,
+    "dependents": 0.09557918833942852,
+    "online_backup": 0.06222674444857975,
+    "partner": 0.035253621385715486,
+    "device_protection": 0.014378313208420205
+  }
+}

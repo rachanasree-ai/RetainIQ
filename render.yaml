@@ -1,0 +1,31 @@
+# Settings for hosting the API on Render's free plan. The database stays on Supabase.
+# Render asks for the two "sync: false" values once. They are never stored in this file.
+services:
+  - type: web
+    name: retainiq-api
+    runtime: python
+    plan: free
+    region: singapore # closest to the database in Mumbai; cannot be changed later
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: RETAINIQ_DATABASE_URL # Supabase: Connect -> Session pooler
+        sync: false
+      - key: RETAINIQ_DATABASE_PASSWORD
+        sync: false
+      - key: RETAINIQ_JWT_SECRET
+        generateValue: true
+      - key: RETAINIQ_ALLOW_SIGN_UP # only existing accounts can sign in
+        value: "false"
+      - key: RETAINIQ_COOKIE_SECURE # send the login cookie over HTTPS only
+        value: "true"
+      - key: RETAINIQ_ALLOWED_ORIGINS # the website forwards /api, so no other site needs access
+        value: "[]"
+      - key: OMP_NUM_THREADS # one thread is enough and saves memory
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
